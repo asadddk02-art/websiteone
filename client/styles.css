@@ -1,0 +1,34 @@
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: #172033; background: #f4f6fa; }
+a { color: #1d4ed8; }
+header { background: #172033; padding: .6rem 1rem; }
+nav { display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: center; max-width: 960px; margin: auto; }
+nav a { color: #fff; text-decoration: none; padding: .4rem .6rem; border-radius: 6px; }
+nav a[aria-current="page"] { background: #33415c; }
+nav .end { margin-left: auto; }
+main { max-width: 960px; margin: auto; padding: 1rem; }
+.card { background: #fff; border: 1px solid #dde2ec; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; overflow-wrap: anywhere; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.grid > .card { margin: 0; }
+.stat strong { display: block; font-size: 1.6rem; }
+label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .6rem; }
+input, select, textarea { display: block; width: 100%; font: inherit; padding: .5rem; border: 1px solid #aab3c5; border-radius: 6px; margin-top: .2rem; background: #fff; }
+input:disabled, select:disabled, textarea:disabled { background: #eceef3; }
+button, .button { font: inherit; cursor: pointer; background: #1d4ed8; color: #fff; border: 0; border-radius: 6px; padding: .5rem .9rem; text-decoration: none; display: inline-block; }
+button.secondary { background: #5b6477; }
+button:disabled { opacity: .5; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.error { background: #fdecec; border: 1px solid #e3a3a3; color: #8a1c1c; padding: .6rem .8rem; border-radius: 6px; margin-bottom: 1rem; }
+.notice { background: #e8f6ec; border: 1px solid #9fd0ad; padding: .6rem .8rem; border-radius: 6px; margin-bottom: 1rem; }
+.muted { color: #5b6477; font-size: .9rem; }
+table { width: 100%; border-collapse: collapse; background: #fff; margin-bottom: 1rem; }
+th, td { border: 1px solid #dde2ec; padding: .5rem; text-align: left; vertical-align: top; overflow-wrap: break-word; }
+dt { font-weight: 600; } dd { margin: 0 0 .5rem; white-space: pre-wrap; }
+@media (max-width: 700px) {
+  thead { display: none; }
+  table, tbody, tr, td { display: block; }
+  tr { margin-bottom: .75rem; border: 1px solid #dde2ec; border-radius: 8px; }
+  td { border: 0; padding: .3rem .6rem; }
+  td::before { content: attr(data-label) ": "; font-weight: 600; }
+  nav .end { margin-left: 0; }
+}
