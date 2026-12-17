@@ -11,7 +11,7 @@ function createService(store, { profileId = 'P24' } = {}) {
   // pass a check. This assumes ONE server instance (see README).
   let queue = Promise.resolve();
   const serial = (fn) => {
-    const run = queue.then(fn);
+    const run = queue.then(() => (store.withLock ? store.withLock(fn) : fn()));
     queue = run.catch(() => {});
     return run;
   };

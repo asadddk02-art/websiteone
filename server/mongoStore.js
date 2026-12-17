@@ -52,7 +52,30 @@ const eventOf = (doc) => {
   return rest;
 };
 
+const Lock = model('Lock', new Schema({ _id: String, owner: String, expiresAt: Date }));
+
+async function withLock(fn) {
+  const owner = new mongoose.Types.ObjectId().toString();
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      await Lock.deleteOne({ _id: 'rules', expiresAt: { $lt: new Date() } });
+      await Lock.create({ _id: 'rules', owner, expiresAt: new Date(Date.now() + 30000) });
+      break;
+    } catch (error) {
+      if (error.code !== 11000) throw error;
+      if (attempt >= 50) throw new Error('The server is busy. Please try again.');
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+  }
+  try {
+    return await fn();
+  } finally {
+    await Lock.deleteOne({ _id: 'rules', owner });
+  }
+}
+
 const store = {
+  withLock,
   findUserByEmail: async (email) => plain(await User.findOne({ email }).lean()),
   findUserById: async (id) => (mongoose.isValidObjectId(id) ? plain(await User.findById(id).lean()) : null),
   listUsers: async () => (await User.find().lean()).map(plain),
