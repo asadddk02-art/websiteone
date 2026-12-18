@@ -52,3 +52,16 @@ First date 2027-03-10, clock 2027-03-01 10:00 PKT, two organizers, eight publish
 - "Profile ID" is taken from `PROFILE_ID` (default P24).
 - Times are stored as Pakistan-time strings to the minute.
 - Rule-checking writes are serialised in the server process, so run one instance only.
+
+
+
+
+LOGIN DETAILS:
+PROFILE_ID=P24
+PORT=4000
+ADMIN_EMAIL=admin@test.com
+ADMIN_PASSWORD=admin12345
+ORG1_EMAIL=orgone@test.com
+ORG1_PASSWORD=org67899
+ORG2_EMAIL=orgtwo@test.com
+ORG2_PASSWORD=org12345
