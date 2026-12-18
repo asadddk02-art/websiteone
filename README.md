@@ -56,12 +56,19 @@ First date 2027-03-10, clock 2027-03-01 10:00 PKT, two organizers, eight publish
 
 
 
-LOGIN DETAILS:
-PROFILE_ID=P24
-PORT=4000
-ADMIN_EMAIL=admin@test.com
-ADMIN_PASSWORD=admin12345
-ORG1_EMAIL=orgone@test.com
-ORG1_PASSWORD=org67899
-ORG2_EMAIL=orgtwo@test.com
-ORG2_PASSWORD=org12345
+LOGIN DETAILS
+
+PROFILE_ID: P24
+PORT: 4000
+
+ADMIN
+EMAIL: admin@test.com
+PASSWORD: admin12345
+
+ORG1
+EMAIL: orgone@test.com
+PASSWORD: org67899
+
+ORG2
+EMAIL: orgtwo@test.com
+PASSWORD: org12345
