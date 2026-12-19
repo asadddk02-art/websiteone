@@ -70,3 +70,20 @@ Extra decisions where the brief is silent:
 - An invitation to someone already on another team in that competition is refused when sent.
 - Entering a competition as an individual, or a workshop as a team, is refused.
 - The administrator does not see per-event registrations (only organizers, for their own events).
+
+## LOGIN DETAILS
+
+PROFILE_ID: P24
+PORT: 4000
+
+ADMIN
+EMAIL: admin@test.com
+PASSWORD: admin12345
+
+ORG1
+EMAIL: orgone@test.com
+PASSWORD: org67899
+
+ORG2
+EMAIL: orgtwo@test.com
+PASSWORD: org12345
