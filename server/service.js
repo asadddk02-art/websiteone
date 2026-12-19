@@ -2,6 +2,7 @@
 // Business operations. Every permission and rule check happens here, on the server.
 const R = require('./rules');
 const auth = require('./auth');
+const { createRegistry } = require('./registry');
 
 const SESSION_MS = 7 * 24 * 60 * 60 * 1000;
 const ROLES = ['admin', 'organizer', 'judge', 'participant'];
@@ -20,6 +21,8 @@ function createService(store, { profileId = 'P24' } = {}) {
     if (!user) R.reject('Please sign in to continue.', 401);
     if (roles.length && !roles.includes(user.role)) R.reject('You are not authorized to perform this action.', 403);
   };
+
+  const reg = createRegistry(store, { need });
 
   const publicUser = (u) => ({
     id: u.id, name: u.name, email: u.email, role: u.role,
@@ -136,7 +139,7 @@ function createService(store, { profileId = 'P24' } = {}) {
       const allowed = event && (event.published
         || (user && (user.role === 'admin' || user.id === event.ownerId)));
       if (!allowed) R.reject('Event not found, or you are not authorized to view it.', 404);
-      return { clock: f.clock, event: await view(event, f.clock) };
+      return { clock: f.clock, event: await view(event, f.clock), ...(await reg.eventRegistration(user, event)) };
     },
 
     // ---- participant ----
@@ -146,7 +149,11 @@ function createService(store, { profileId = 'P24' } = {}) {
       const open = (await store.listEvents())
         .filter((e) => R.stateOf(e, f.clock) === 'Open')
         .sort(R.byClosingThenCode);
-      return { clock: f.clock, user: publicUser(user), openEvents: await Promise.all(open.map((e) => view(e, f.clock))) };
+      const { allowance } = await reg.participantRegistrations(user);
+      return {
+        clock: f.clock, user: publicUser(user), allowance, unread: await reg.unreadCount(user),
+        openEvents: await Promise.all(open.map((e) => view(e, f.clock))),
+      };
     },
 
     // ---- organizer ----
@@ -264,7 +271,9 @@ function createService(store, { profileId = 'P24' } = {}) {
       const f = await festival();
       const clock = R.dateTime(input.clock, 'New festival clock');
       if (!(clock > f.clock)) R.reject('The new clock must be later than the current festival clock.', 409);
-      return store.saveFestival({ ...f, clock });
+      const saved = await store.saveFestival({ ...f, clock });
+      await reg.applyClosings(); // every closing time crossed by this advance takes effect
+      return saved;
     }),
 
     async listUsers(user, { search = '', role = '' } = {}) {
@@ -281,6 +290,26 @@ function createService(store, { profileId = 'P24' } = {}) {
       if (!['organizer', 'judge'].includes(input.role)) R.reject('Role must be organizer or judge.');
       return publicUser(await createAccount(input, input.role));
     },
+
+    // ---- registration (Task 2) ----
+    unreadCount: reg.unreadCount,
+    registrations: reg.participantRegistrations,
+    myTeams: reg.myTeams,
+    teamDetails: reg.teamDetails,
+    myInvitations: reg.myInvitations,
+    organizerRegistrations: reg.organizerRegistrations,
+    notices: reg.notices,
+    markRead: (user, id) => serial(() => reg.markRead(user, id)),
+    markAllRead: (user) => serial(() => reg.markAllRead(user)),
+    enter: (user, code, body) => serial(() => reg.enter(user, code, body)),
+    withdraw: (user, id, body) => serial(() => reg.withdraw(user, id, body)),
+    createTeam: (user, code, body) => serial(() => reg.createTeam(user, code, body)),
+    invite: (user, teamId, body) => serial(() => reg.invite(user, teamId, body)),
+    revoke: (user, id) => serial(() => reg.revoke(user, id)),
+    acceptInvitation: (user, id) => serial(() => reg.respond(user, id, true)),
+    declineInvitation: (user, id) => serial(() => reg.respond(user, id, false)),
+    leaveTeam: (user, teamId) => serial(() => reg.leave(user, teamId)),
+    transferCaptain: (user, teamId, body) => serial(() => reg.transfer(user, teamId, body)),
 
     // Used only by the seed script.
     createAccount,

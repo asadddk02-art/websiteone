@@ -41,6 +41,22 @@ const Session = model('Session', new Schema({
   expiresAt: { type: Date, required: true, expires: 0 },
 }));
 
+// Registration data (teams, invitations, entries, notices) is stored as schema-less documents with our own `id`.
+const COLLECTIONS = ['teams', 'invitations', 'entries', 'notices'];
+const models = Object.fromEntries(COLLECTIONS.map((name) => [name,
+  model(`Reg_${name}`, new Schema({ id: { type: String, required: true, unique: true } }, { strict: false, collection: `reg_${name}` })),
+]));
+const clean = (doc) => { if (!doc) return null; const { _id, __v, ...rest } = doc; return rest; };
+const collection = (name) => {
+  const M = models[name];
+  return {
+    all: async () => (await M.find().lean()).map(clean),
+    where: async (filter) => (await M.find(filter).lean()).map(clean),
+    insert: async (doc) => { await M.create(doc); },
+    update: async (id, changes) => { await M.updateOne({ id }, { $set: changes }); },
+  };
+};
+
 const plain = (doc) => {
   if (!doc) return null;
   const { _id, __v, ...rest } = doc;
@@ -102,6 +118,8 @@ const store = {
     return { title, firstDate, clock, datesLocked };
   },
 
+  col: collection,
+
   createSession: async (data) => { await Session.create(data); },
   findSession: async (tokenHash) => Session.findOne({ tokenHash }).lean(),
   deleteSession: async (tokenHash) => { await Session.deleteOne({ tokenHash }); },
@@ -110,7 +128,7 @@ const store = {
 async function connect(uri) {
   if (!uri) throw new Error('MONGODB_URI is not set.');
   await mongoose.connect(uri);
-  await Promise.all([User.init(), Event.init(), Session.init()]); // build unique indexes
+  await Promise.all([User.init(), Event.init(), Session.init(), ...Object.values(models).map((M) => M.init())]); // build unique indexes
   return { store, close: () => mongoose.disconnect() };
 }
 

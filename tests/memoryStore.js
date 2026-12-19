@@ -6,6 +6,7 @@ function memoryStore() {
   const sessions = new Map();
   let festival = null;
   let id = 0;
+  const cols = {};
   const copy = (x) => (x ? { ...x } : null);
   return {
     findUserByEmail: async (email) => copy(users.find((u) => u.email === email)),
@@ -19,6 +20,16 @@ function memoryStore() {
     updateEvent: async (code, c) => copy(Object.assign(events.find((e) => e.code === code), c)),
     getFestival: async () => copy(festival),
     saveFestival: async (f) => { festival = { ...f }; return copy(festival); },
+    col: (name) => {
+      const rows = cols[name] || (cols[name] = []);
+      const match = (r, f) => Object.entries(f).every(([k, v]) => r[k] === v);
+      return {
+        all: async () => structuredClone(rows),
+        where: async (f) => structuredClone(rows.filter((r) => match(r, f))),
+        insert: async (d) => { rows.push(structuredClone(d)); },
+        update: async (rid, c) => { Object.assign(rows.find((r) => r.id === rid), structuredClone(c)); },
+      };
+    },
     createSession: async (s) => { sessions.set(s.tokenHash, { ...s }); },
     findSession: async (h) => copy(sessions.get(h)),
     deleteSession: async (h) => { sessions.delete(h); },

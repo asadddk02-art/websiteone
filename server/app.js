@@ -22,17 +22,38 @@ function createApp(service) {
   route('post', '/auth/register', ({ body }) => service.register(body));
   route('post', '/auth/signin', ({ body }) => service.signIn(body));
   route('post', '/auth/signout', async ({ req }) => { await service.signOut(tokenOf(req)); return { ok: true }; });
-  route('get', '/me', ({ user }) => ({ user: user ? service.publicUser(user) : null }));
+  route('get', '/me', async ({ user }) => ({
+    user: user ? service.publicUser(user) : null, unread: await service.unreadCount(user),
+  }));
   route('patch', '/me', ({ user, body }) => service.updateProfile(user, body));
 
   route('get', '/home', () => service.home());
   route('get', '/events', ({ query }) => service.catalog(query));
   route('get', '/events/:code', ({ user, params }) => service.eventDetails(user, params.code));
 
+  // registration: participants
+  route('post', '/events/:code/entries', ({ user, params, body }) => service.enter(user, params.code, body));
+  route('post', '/events/:code/teams', ({ user, params, body }) => service.createTeam(user, params.code, body));
+  route('post', '/entries/:id/withdraw', ({ user, params, body }) => service.withdraw(user, params.id, body));
+  route('get', '/me/registrations', ({ user }) => service.registrations(user));
+  route('get', '/me/teams', ({ user }) => service.myTeams(user));
+  route('get', '/me/invitations', ({ user }) => service.myInvitations(user));
+  route('get', '/me/notices', ({ user }) => service.notices(user));
+  route('post', '/me/notices/read-all', ({ user }) => service.markAllRead(user));
+  route('post', '/me/notices/:id/read', ({ user, params }) => service.markRead(user, params.id));
+  route('get', '/teams/:id', ({ user, params }) => service.teamDetails(user, params.id));
+  route('post', '/teams/:id/invitations', ({ user, params, body }) => service.invite(user, params.id, body));
+  route('post', '/teams/:id/leave', ({ user, params }) => service.leaveTeam(user, params.id));
+  route('post', '/teams/:id/captain', ({ user, params, body }) => service.transferCaptain(user, params.id, body));
+  route('post', '/invitations/:id/revoke', ({ user, params }) => service.revoke(user, params.id));
+  route('post', '/invitations/:id/accept', ({ user, params }) => service.acceptInvitation(user, params.id));
+  route('post', '/invitations/:id/decline', ({ user, params }) => service.declineInvitation(user, params.id));
+
   route('get', '/participant/dashboard', ({ user }) => service.participantDashboard(user));
 
   route('get', '/organizer/dashboard', ({ user }) => service.organizerDashboard(user));
   route('get', '/organizer/events', ({ user, query }) => service.ownedEvents(user, query.search));
+  route('get', '/organizer/events/:code/registrations', ({ user, params }) => service.organizerRegistrations(user, params.code));
   route('post', '/organizer/events', ({ user, body }) => service.createEvent(user, body));
   route('patch', '/organizer/events/:code', ({ user, params, body }) => service.updateEvent(user, params.code, body));
   route('post', '/organizer/events/:code/publish', ({ user, params }) => service.publish(user, params.code));

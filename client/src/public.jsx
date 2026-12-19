@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { RegistrationPanel } from './registration';
 import {
   api, navigate, Link, useData, useAction, useForm, useUrl,
   Message, Loading, Field, Clock, Table, when, pkr,
@@ -94,8 +95,8 @@ export function Events() {
   );
 }
 
-export function EventDetails({ code }) {
-  const { data, error } = useData(`/events/${encodeURIComponent(code)}`);
+export function EventDetails({ code, user }) {
+  const { data, error, reload } = useData(`/events/${encodeURIComponent(code)}`);
   if (!data) return <><h1>Event Details</h1><Loading error={error} /></>;
   const e = data.event;
   const rows = {
@@ -111,6 +112,7 @@ export function EventDetails({ code }) {
       <dl className="card">
         {Object.entries(rows).map(([k, v]) => <React.Fragment key={k}><dt>{k}</dt><dd>{v}</dd></React.Fragment>)}
       </dl>
+      <RegistrationPanel data={data} user={user} reload={reload} />
     </>
   );
 }

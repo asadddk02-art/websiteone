@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MyEntries } from './registration';
 import {
   api, navigate, Link, useData, useAction, useForm, useUrl,
   Message, Loading, Field, Clock, Table, Stats, when, pkr,
@@ -24,7 +25,8 @@ export function ParticipantDashboard() {
       <Clock value={data.clock} />
       <h2>Personal details</h2>
       <Details user={data.user} />
-      <p><Link to="/profile">Edit name or university</Link></p>
+      <p><Link to="/profile">Edit name or university</Link> · <Link to="/teams">My Teams</Link> · <Link to="/invitations">Invitations</Link> · <Link to="/notices">Notices ({data.unread} unread)</Link></p>
+      <MyEntries />
       <h2>Open events</h2>
       {data.openEvents.length === 0 ? <div className="card">No events are open right now.</div> : (
         <Table rowKey="code" rows={data.openEvents} columns={[
@@ -153,6 +155,7 @@ export function ManageEvents() {
                 <div className="row">
                   <button type="button" className="secondary" onClick={() => { setEditing(e); document.getElementById('form').scrollIntoView(); }}>Edit</button>
                   <button type="button" disabled={busy} onClick={() => toggle(e)}>{e.published ? 'Unpublish' : 'Publish'}</button>
+                  {e.published && <Link className="button secondary" to={`/organizer/events/${e.code}/registrations`}>Registrations</Link>}
                 </div>
               )],
             ]} />

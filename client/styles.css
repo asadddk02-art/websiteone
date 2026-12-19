@@ -32,3 +32,6 @@ dt { font-weight: 600; } dd { margin: 0 0 .5rem; white-space: pre-wrap; }
   td::before { content: attr(data-label) ": "; font-weight: 600; }
   nav .end { margin-left: 0; }
 }
+
+.unread { border-left: 4px solid #1d4ed8; }
+button.secondary.button, a.button.secondary { background: #5b6477; }

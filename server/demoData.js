@@ -44,6 +44,13 @@ async function seed(service, store, env) {
     await service.publish(organizers[o], code);
   }
   await service.advanceClock(admin, { clock: DEMO_CLOCK });
+
+  // Optional dedicated participant for the submission (credentials come from the environment, never from Git).
+  if (env.PART_EMAIL && env.PART_PASSWORD) {
+    await service.register({
+      name: 'Demo Participant', email: env.PART_EMAIL, password: env.PART_PASSWORD, university: 'NUST', division: 'B',
+    });
+  }
 }
 
 module.exports = { seed, FIRST_DATE, DEMO_CLOCK };

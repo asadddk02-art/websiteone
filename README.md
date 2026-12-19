@@ -1,4 +1,4 @@
-# University Technology Festival (CSC336, P24, Task 1)
+# University Technology Festival (CSC336, P24, Tasks 1 and 2)
 
 MongoDB, Express, React and Node. One server serves both the API (`/api`) and the React app.
 
@@ -7,7 +7,7 @@ MongoDB, Express, React and Node. One server serves both the API (`/api`) and th
 1. `npm install`
 2. Copy `.env.example` to `.env` and fill it in. Passwords need 8+ characters.
 3. `npm test`
-4. `npm run seed` (once, on an empty database)
+4. `npm run seed` (once, on an empty database; set `PART_EMAIL` and `PART_PASSWORD` too if you want a demo participant)
 5. `npm run build && npm start`, then open http://localhost:4000
 
 ## Deploy (HTTPS)
@@ -35,6 +35,11 @@ Never commit `.env`.
 | My Profile | `/profile` | participant; judge (read-only) |
 | Organizer Dashboard | `/organizer` | organizer |
 | Manage Events | `/organizer/events` | organizer |
+| My Teams | `/teams` | participant |
+| Team | `/teams/ID` | members of that team |
+| Invitations | `/invitations` | participant |
+| Notices | `/notices` | participant |
+| Registrations | `/organizer/events/CODE/registrations` | the event's owner only |
 | Admin Dashboard | `/admin` | administrator |
 | Users | `/admin/users` | administrator |
 
@@ -52,3 +57,16 @@ First date 2027-03-10, clock 2027-03-01 10:00 PKT, two organizers, eight publish
 - "Profile ID" is taken from `PROFILE_ID` (default P24).
 - Times are stored as Pakistan-time strings to the minute.
 - Rule-checking writes are serialised in the server process, so run one instance only.
+
+## Task 2: registration
+
+Every rule of the Task 2 brief is listed in [RULES.md](RULES.md) with the code that enforces it and the test that checks it.
+Rules live in `server/registry.js`; `npm test` runs them against an in-memory store.
+
+Extra decisions where the brief is silent:
+
+- A team name need not be unique; teams are identified by competition code plus name.
+- Joining/leaving a team and invitation expiry create no notice (the brief lists none).
+- An invitation to someone already on another team in that competition is refused when sent.
+- Entering a competition as an individual, or a workshop as a team, is refused.
+- The administrator does not see per-event registrations (only organizers, for their own events).
